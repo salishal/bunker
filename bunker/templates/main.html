@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}Бункер — главная{% endblock %}
+
+{% block body %}
+<section class="hero py-5">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+            <p class="text-uppercase hero-kicker mb-2">Постапокалиптическая настольная игра</p>
+            <h1 class="display-3 fw-bold hero-title">БУНКЕР</h1>
+            <p class="lead text-bunker-muted mt-3">
+                Катастрофа уничтожила поверхность. У вас есть убежище, ограниченные ресурсы
+                и группа случайных людей. Кто достоин места в бункере, а кто станет обузой?
+                Создайте комнату, пригласите друзей и решите, переживёт ли убежище до
+                установленной даты.
+            </p>
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                <a href="{{ url_for('pages.create_room') }}" class="btn btn-accent btn-lg">Создать игру</a>
+                {% if active_room and active_room_url %}
+                    <a href="{{ active_room_url }}" class="btn btn-outline-light btn-lg">
+                        Вернуться в комнату {{ active_room.code }}
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="bunker-card">
+                <h2 class="h5 mb-3">Подключиться по коду</h2>
+                <p class="small text-bunker-muted">
+                    Если друг прислал код или ссылку-приглашение, введите код комнаты.
+                </p>
+                <form id="joinByCodeForm" class="d-flex gap-2">
+                    <label for="joinCodeInput" class="visually-hidden">Код комнаты</label>
+                    <input type="text" class="form-control" id="joinCodeInput"
+                           maxlength="12" placeholder="Например, ABC123" autocomplete="off">
+                    <button type="submit" class="btn btn-outline-light">Войти</button>
+                </form>
+                <div class="small text-danger mt-2 d-none" id="joinCodeError">
+                    Введите код комнаты.
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    const form = document.getElementById('joinByCodeForm');
+    const input = document.getElementById('joinCodeInput');
+    const error = document.getElementById('joinCodeError');
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const code = input.value.trim();
+        if (!code) {
+            error.classList.remove('d-none');
+            input.focus();
+            return;
+        }
+        error.classList.add('d-none');
+        window.location.href = '/join/' + encodeURIComponent(code);
+    });
+})();
+</script>
+{% endblock %}

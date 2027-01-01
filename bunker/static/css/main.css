@@ -1,0 +1,682 @@
+/* ============================================================
+   Бункер — постапокалиптическая тёмная тема
+   ============================================================ */
+:root {
+    --bg: #101112;
+    --bg-elevated: #17191b;
+    --panel: #1b1e21;
+    --panel-2: #23272b;
+    --border: #343a40;
+    --border-soft: #2a2f34;
+    --text: #e7e1d6;
+    --muted: #a29b8f;
+    --accent: #a83232;
+    --accent-hover: #c44343;
+    --accent-soft: rgba(168, 50, 50, 0.18);
+    --ok: #3f8a55;
+    --ok-soft: rgba(63, 138, 85, 0.16);
+    --danger-bg: #3b1414;
+    --eliminated-bg: #451717;
+    --eliminated-bg-2: #3a1313;
+}
+
+html, body {
+    min-height: 100%;
+}
+
+body {
+    background:
+        radial-gradient(circle at 20% 0%, rgba(168, 50, 50, 0.12), transparent 42%),
+        radial-gradient(circle at 85% 100%, rgba(70, 70, 75, 0.16), transparent 45%),
+        var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.5;
+}
+
+a {
+    color: #d98c8c;
+}
+
+a:hover {
+    color: #f0b0b0;
+}
+
+/* ---------- Шапка ---------- */
+.bunker-header {
+    border: 1px solid var(--border-soft);
+    border-top: 3px solid var(--accent);
+    border-radius: 0 0 6px 6px;
+    background: #15171a !important;
+}
+
+.bunker-header .nav-link {
+    letter-spacing: 0.02em;
+}
+
+.bunker-header .nav-link.text-secondary:hover,
+.bunker-header .nav-link.text-white:hover {
+    color: #f0c9c9 !important;
+}
+
+/* ---------- Карточки ---------- */
+.bunker-card {
+    background: var(--panel);
+    border: 1px solid var(--border-soft);
+    border-radius: 8px;
+    padding: 1.25rem;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+}
+
+.hero {
+    padding-top: 3rem !important;
+    padding-bottom: 3rem !important;
+}
+
+.hero-kicker {
+    color: #c56a6a;
+    letter-spacing: 0.22em;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.hero-title {
+    letter-spacing: 0.12em;
+    color: #f1ece2;
+    text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5);
+}
+
+.text-bunker-muted {
+    color: var(--muted) !important;
+}
+
+/* ---------- Кнопки ---------- */
+.btn {
+    border-radius: 4px;
+    letter-spacing: 0.015em;
+}
+
+.btn-accent {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff5f0;
+    font-weight: 600;
+}
+
+.btn-accent:hover,
+.btn-accent:focus {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+    color: #fff;
+}
+
+.btn-accent:disabled,
+.btn-accent.disabled {
+    background: #5a2a2a;
+    border-color: #5a2a2a;
+    color: #c9b9b9;
+}
+
+.btn-outline-light {
+    border-color: #8d8d8d;
+    color: #e9e4da;
+}
+
+.btn-outline-light:hover {
+    background: #2f3439;
+    border-color: #b7b0a5;
+    color: #fff;
+}
+
+.btn-outline-danger {
+    border-color: #9d3c3c;
+    color: #e29a9a;
+}
+
+.btn-outline-danger:hover {
+    background: #6d2020;
+    border-color: #b24b4b;
+    color: #fff;
+}
+
+.btn-check:focus + .btn,
+.btn:focus {
+    box-shadow: 0 0 0 0.2rem rgba(196, 67, 67, 0.35);
+}
+
+/* ---------- Формы и модалка ---------- */
+.form-control {
+    background: #15171a;
+    border: 1px solid var(--border);
+    color: var(--text);
+}
+
+.form-control:focus {
+    background: #15171a;
+    border-color: #9d3c3c;
+    color: var(--text);
+    box-shadow: 0 0 0 0.2rem rgba(196, 67, 67, 0.25);
+}
+
+.form-control::placeholder {
+    color: #777166;
+}
+
+.form-text {
+    color: var(--muted) !important;
+}
+
+.modal-content.bunker-modal {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--text);
+}
+
+.bunker-modal .modal-header,
+.bunker-modal .modal-footer {
+    border-color: var(--border-soft);
+}
+
+.dropdown-menu {
+    background: #1e2124;
+    border: 1px solid var(--border);
+}
+
+.dropdown-item {
+    color: var(--text);
+}
+
+.dropdown-item:hover,
+.dropdown-item:focus {
+    background: #2c3136;
+    color: #fff;
+}
+
+.dropdown-divider {
+    border-color: var(--border);
+}
+
+/* ---------- Таблицы ---------- */
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--text);
+    --bs-table-border-color: var(--border-soft);
+    --bs-table-hover-bg: rgba(255, 255, 255, 0.035);
+    --bs-table-hover-color: var(--text);
+    color: var(--text);
+    margin-bottom: 0;
+}
+
+.table > :not(caption) > * > * {
+    background-color: transparent;
+    color: var(--text);
+    border-bottom-color: var(--border-soft);
+    padding: 0.7rem 0.65rem;
+    vertical-align: middle;
+}
+
+.table thead th {
+    background: #25292d !important;
+    color: #d8d0c2 !important;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+    border-bottom: 1px solid #3c434a !important;
+}
+
+.table-hover > tbody > tr:hover > * {
+    background-color: rgba(255, 255, 255, 0.035) !important;
+}
+
+.game-table {
+    min-width: 1100px;
+    font-size: 0.92rem;
+}
+
+.game-table .player-cell {
+    min-width: 170px;
+}
+
+.game-table .trait-text {
+    word-break: break-word;
+}
+
+.game-table .eliminated-row > td {
+    background-color: var(--eliminated-bg) !important;
+    color: #f0d8d8 !important;
+    border-bottom-color: #5c2323 !important;
+}
+
+.game-table .eliminated-row:nth-child(even) > td {
+    background-color: var(--eliminated-bg-2) !important;
+}
+
+.game-table .eliminated-row:hover > td {
+    background-color: #552020 !important;
+}
+
+.trait-locked {
+    display: inline-block;
+    font-size: 1.05rem;
+    opacity: 0.65;
+    filter: grayscale(0.2);
+    cursor: default;
+}
+
+.lobby-table {
+    min-width: 420px;
+}
+
+/* ---------- Бейджи ---------- */
+.badge {
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+
+.badge-host {
+    background: var(--accent);
+    color: #fff2ec;
+}
+
+.badge-revealed {
+    background: var(--ok);
+    color: #f2fff5;
+}
+
+.badge-own-hidden {
+    background: #4a4034;
+    color: #e6d6b8;
+    font-weight: 500;
+}
+
+/* ---------- Код комнаты и приглашение ---------- */
+.room-code {
+    display: inline-block;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 1.08em;
+    letter-spacing: 0.12em;
+    color: #f0c9c9;
+    background: var(--accent-soft);
+    border: 1px solid rgba(168, 50, 50, 0.45);
+    border-radius: 4px;
+    padding: 0.05rem 0.45rem;
+}
+
+#inviteLink {
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.9rem;
+}
+
+/* ---------- Сценарий ---------- */
+.scenario-box {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-soft);
+    border-left: 4px solid var(--accent);
+    border-radius: 6px;
+    padding: 1.1rem 1.25rem;
+}
+
+.scenario-text {
+    font-size: 1.05rem;
+    line-height: 1.65;
+    color: #ddd6c9;
+    white-space: pre-line;
+}
+
+/* ---------- Панель персонажа ---------- */
+.traits-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+    gap: 0.75rem;
+}
+
+.trait-card {
+    background: var(--panel-2);
+    border: 1px solid var(--border-soft);
+    border-radius: 6px;
+    padding: 0.75rem 0.85rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+    min-height: 110px;
+}
+
+.trait-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.trait-value {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #f2ede4;
+    word-break: break-word;
+    flex-grow: 1;
+}
+
+.trait-card .reveal-btn {
+    margin-top: auto;
+    white-space: normal;
+    text-align: left;
+}
+
+/* ---------- Редактирование таблицы ведущим ---------- */
+.trait-edit-cell {
+    min-width: 170px;
+}
+
+.trait-edit-select {
+    min-width: 150px;
+    max-width: 220px;
+    font-size: 0.82rem;
+    background-color: #141619;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23a29b8f' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 0.6rem center;
+    background-size: 12px 10px;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding-right: 2rem;
+}
+
+.trait-edit-select:focus {
+    background-color: #141619;
+    border-color: #9d3c3c;
+    color: var(--text);
+    box-shadow: 0 0 0 0.15rem rgba(196, 67, 67, 0.25);
+}
+
+.trait-edit-select:disabled {
+    opacity: 0.65;
+}
+
+.trait-edit-select option {
+    background: #1b1e21;
+    color: var(--text);
+}
+
+/* ---------- Модификаторы ---------- */
+.modifiers-table {
+    min-width: 700px;
+}
+
+.modifiers-table td {
+    vertical-align: middle;
+}
+
+.modifier-name {
+    font-weight: 600;
+    color: #f0c9c9;
+}
+
+.modifier-description {
+    color: #d9d2c6;
+}
+
+.modifier-used-row > td {
+    background-color: rgba(0, 0, 0, 0.14) !important;
+}
+
+.modifier-btn {
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: normal;
+    color: #fff2ec;
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+    padding: 0.35rem 0.85rem;
+    min-width: 96px;
+    transition: opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, filter 0.15s ease;
+}
+
+.modifier-btn:hover:not(:disabled) {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+    color: #fff;
+}
+
+.modifier-btn:focus-visible {
+    outline: 2px solid rgba(196, 67, 67, 0.65);
+    outline-offset: 2px;
+}
+
+.modifier-btn:disabled {
+    opacity: 1;
+    cursor: not-allowed;
+}
+
+/* Нажатый (использованный) модификатор становится бледным. */
+.modifier-btn.modifier-used,
+.modifier-btn.modifier-used:disabled {
+    opacity: 0.32;
+    filter: grayscale(0.55);
+    color: #d8d2c6;
+    background: #3a3d40;
+    border-color: #3a3d40;
+    cursor: default;
+}
+
+/* ---------- Финальный опросник ---------- */
+.questions-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.question-card {
+    background: var(--panel);
+    border: 1px solid var(--border-soft);
+    border-left: 3px solid #5b3a3a;
+    border-radius: 6px;
+    padding: 1rem 1.15rem;
+}
+
+.question-number {
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #c56a6a;
+    font-weight: 700;
+    margin-bottom: 0.35rem;
+}
+
+.question-text {
+    font-size: 1.02rem;
+    margin-bottom: 0.75rem;
+    color: #ece6dc;
+}
+
+.answer-btn {
+    min-width: 84px;
+}
+
+/* ---------- Результат ---------- */
+.result-card {
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    padding: 1.35rem 1.5rem;
+    background: var(--panel);
+}
+
+.result-card.result-success {
+    border-color: rgba(63, 138, 85, 0.7);
+    background: var(--ok-soft);
+}
+
+.result-card.result-failure {
+    border-color: rgba(168, 50, 50, 0.75);
+    background: var(--accent-soft);
+}
+
+.result-label {
+    font-size: 1.55rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    margin-bottom: 0.35rem;
+}
+
+.result-success .result-label {
+    color: #7fd39a;
+}
+
+.result-failure .result-label {
+    color: #e47b7b;
+}
+
+.result-message {
+    font-size: 1.08rem;
+    color: #efe9de;
+    margin-bottom: 0.9rem;
+}
+
+.result-stats {
+    list-style: none;
+    padding-left: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.35rem 1rem;
+    color: #ddd6c9;
+}
+
+/* ---------- Уведомление о нажатом модификаторе ---------- */
+.notification-area {
+    position: fixed;
+    top: 4.5rem;
+    right: 0.9rem;
+    z-index: 1090;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    width: min(370px, calc(100vw - 1.5rem));
+    max-height: calc(100vh - 5.5rem);
+    overflow-y: auto;
+}
+
+.modifier-notification {
+    background: #1b1e21;
+    border: 1px solid #5a3030;
+    border-left: 4px solid var(--accent);
+    border-radius: 6px;
+    padding: 0.85rem 0.95rem 0.75rem;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+}
+
+.modifier-notification-title {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #d98c8c;
+    font-weight: 700;
+    margin-bottom: 0.45rem;
+}
+
+.modifier-notification-body {
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: #e7e1d6;
+    overflow-wrap: anywhere;
+}
+
+.modifier-notification-label {
+    color: var(--muted);
+}
+
+.modifier-notification-footer {
+    margin-top: 0.75rem;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.modifier-notification-btn {
+    min-width: 100px;
+}
+
+/* ---------- Флеш-сообщения ---------- */
+.flash-area {
+    position: fixed;
+    top: 0.75rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1080;
+    width: min(560px, 94vw);
+}
+
+.flash-area .alert {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    margin-bottom: 0.5rem;
+}
+
+/* ---------- Адаптивность ---------- */
+@media (max-width: 991.98px) {
+    .bunker-card {
+        padding: 1rem;
+    }
+
+    .hero {
+        padding-top: 2rem !important;
+        padding-bottom: 2rem !important;
+    }
+
+    .hero-title {
+        font-size: 2.7rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .container {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+    }
+
+    .bunker-header {
+        padding: 0.65rem !important;
+    }
+
+    .traits-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hero-title {
+        font-size: 2.15rem;
+    }
+
+    .scenario-text {
+        font-size: 0.98rem;
+    }
+
+    .question-card {
+        padding: 0.85rem;
+    }
+
+    .result-card {
+        padding: 1rem;
+    }
+
+    .notification-area {
+        top: 0.75rem;
+        left: 0.75rem;
+        right: 0.75rem;
+        width: auto;
+        max-height: calc(100vh - 1.5rem);
+    }
+
+    .btn-lg {
+        font-size: 1rem;
+        padding: 0.5rem 0.9rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}

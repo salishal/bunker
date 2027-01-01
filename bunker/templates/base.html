@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <title>{% block title %}Бункер{% endblock %}</title>
+</head>
+<body>
+<div class="container">
+    <header class="p-3 bg-dark text-white bunker-header">
+        <div class="container">
+            <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-lg-start">
+                <ul class="nav col-12 col-lg-auto me-lg-auto mb-2 justify-content-center mb-md-0">
+                    <li><a href="{{ url_for('pages.main_page') }}" class="nav-link px-2 text-secondary">Главная</a></li>
+                    <li><a href="{{ url_for('pages.create_room') }}" class="nav-link px-2 text-white">Создать игру</a></li>
+                </ul>
+
+                <div class="text-end" id="authArea">
+                    <button type="button" class="btn btn-outline-light me-2" id="loginBtn">Войти</button>
+                    <div class="dropdown d-none" id="userMenu">
+                        <button type="button"
+                                class="btn btn-outline-light dropdown-toggle"
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false"
+                                id="userNameBtn">
+                            <span id="userName">Имя</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <button class="dropdown-item" type="button" id="changeNameBtn">
+                                    Сменить имя
+                                </button>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <button class="dropdown-item text-danger" type="button" id="logoutBtn">
+                                    Выйти
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    {% block body %}{% endblock %}
+</div>
+
+<!-- Модалка входа -->
+<div class="modal fade" id="authModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bunker-modal">
+            <div class="modal-header">
+                <h5 class="modal-title" id="authModalTitle">Вход</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-2">Введите имя, под которым вы будете играть.</p>
+                <input type="text"
+                       class="form-control"
+                       id="authName"
+                       maxlength="20"
+                       placeholder="Ваше имя"
+                       autocomplete="off">
+                <div class="text-danger small mt-2 d-none" id="authError">
+                    Имя не может быть пустым.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button"
+                        class="btn btn-secondary d-none"
+                        id="authCancelBtn"
+                        data-bs-dismiss="modal">
+                    Отмена
+                </button>
+                <button type="button" class="btn btn-accent" id="authSaveBtn">Войти</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS (нужен для модалки и dropdown) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"
+        crossorigin="anonymous"></script>
+<!-- Socket.IO клиент -->
+<script src="https://cdn.socket.io/4.8.1/socket.io.min.js" crossorigin="anonymous"></script>
+
+<!-- Логика авторизации (существующая система по имени, дополненная серверной сессией) -->
+<script>
+(function () {
+    const NAME_KEY = 'bunker_username';
+
+    const authModalEl    = document.getElementById('authModal');
+    const authModal      = new bootstrap.Modal(authModalEl, {
+        backdrop: 'static',  // нельзя закрыть кликом мимо
+        keyboard: false      // нельзя закрыть по Esc
+    });
+
+    const authName       = document.getElementById('authName');
+    const authSaveBtn    = document.getElementById('authSaveBtn');
+    const authCancelBtn  = document.getElementById('authCancelBtn');
+    const authError      = document.getElementById('authError');
+    const authModalTitle = document.getElementById('authModalTitle');
+
+    const loginBtn       = document.getElementById('loginBtn');
+    const userMenu       = document.getElementById('userMenu');
+    const userName       = document.getElementById('userName');
+    const changeNameBtn  = document.getElementById('changeNameBtn');
+    const logoutBtn      = document.getElementById('logoutBtn');
+
+    let currentUser = null;
+    let authMode = 'login';
+    let resolveReady;
+    const ready = new Promise((resolve) => { resolveReady = resolve; });
+
+    async function request(path, options = {}) {
+        const opts = Object.assign({ method: 'GET', credentials: 'same-origin', headers: {} }, options);
+        const headers = Object.assign({}, opts.headers || {});
+        let body = opts.body;
+        if (body !== undefined && body !== null && typeof body !== 'string') {
+            headers['Content-Type'] = 'application/json';
+            body = JSON.stringify(body);
+        }
+        opts.headers = headers;
+        if (body !== undefined) opts.body = body;
+        if (!opts.method) opts.method = 'GET';
+
+        const res = await fetch(path, opts);
+        let data = null;
+        try { data = await res.json(); } catch (e) { data = null; }
+        if (!res.ok) {
+            const err = new Error((data && data.error) || 'Ошибка сервера');
+            err.status = res.status;
+            err.code = data && data.code;
+            err.data = data;
+            throw err;
+        }
+        return data;
+    }
+
+    window.BunkerAPI = request;
+    window.BunkerAuth = {
+        ready: ready,
+        getUser: () => currentUser
+    };
+
+    function getName() {
+        try { return localStorage.getItem(NAME_KEY); } catch (e) { return null; }
+    }
+    function setName(name) {
+        try { localStorage.setItem(NAME_KEY, name); } catch (e) { /* ignore */ }
+    }
+    function clearName() {
+        try { localStorage.removeItem(NAME_KEY); } catch (e) { /* ignore */ }
+    }
+    function isAuthRequiredPage() {
+        return Boolean(document.querySelector('[data-auth-required]'));
+    }
+    function isProtectedPage() {
+        return /^\/(lobby|game|results)\//.test(window.location.pathname) || isAuthRequiredPage();
+    }
+
+    function render() {
+        const name = currentUser ? currentUser.name : getName();
+        if (name) {
+            loginBtn.classList.add('d-none');
+            userMenu.classList.remove('d-none');
+            userName.textContent = name;
+        } else {
+            loginBtn.classList.remove('d-none');
+            userMenu.classList.add('d-none');
+        }
+    }
+
+    function showAuthError(message) {
+        authError.textContent = message || 'Имя не может быть пустым.';
+        authError.classList.remove('d-none');
+    }
+    function hideAuthError() {
+        authError.classList.add('d-none');
+    }
+
+    function openAuth(isFirstLogin) {
+        hideAuthError();
+        authMode = currentUser ? 'rename' : 'login';
+        const isRename = Boolean(currentUser);
+        authName.value = (currentUser ? currentUser.name : getName()) || '';
+        authModalTitle.textContent = isRename ? 'Сменить имя' : (isFirstLogin ? 'Добро пожаловать' : 'Вход');
+        authSaveBtn.textContent = isRename ? 'Сохранить' : 'Войти';
+        // «Отмена» доступна только если имя уже есть — иначе пользователь не уйдёт
+        authCancelBtn.classList.toggle('d-none', !getName() && !currentUser);
+        authModal.show();
+        setTimeout(() => authName.focus(), 200);
+    }
+
+    async function saveName() {
+        const name = authName.value.trim().slice(0, 20);
+        if (!name) {
+            showAuthError('Имя не может быть пустым.');
+            authName.focus();
+            return;
+        }
+        hideAuthError();
+        authSaveBtn.disabled = true;
+        const wasRename = Boolean(currentUser) && authMode === 'rename';
+        try {
+            let data;
+            if (wasRename) {
+                data = await request('/api/auth/name', { method: 'POST', body: { name } });
+            } else {
+                data = await request('/api/auth/login', { method: 'POST', body: { name } });
+            }
+            currentUser = data.user;
+            setName(currentUser.name);
+            authModal.hide();
+            render();
+            document.dispatchEvent(new CustomEvent(wasRename ? 'user:renamed' : 'user:login', {
+                detail: { name: currentUser.name, user: currentUser }
+            }));
+            if (isAuthRequiredPage()) {
+                window.location.reload();
+                return;
+            }
+            resolveReady(currentUser);
+        } catch (err) {
+            showAuthError(err.message || 'Не удалось выполнить вход.');
+        } finally {
+            authSaveBtn.disabled = false;
+        }
+    }
+
+    authSaveBtn.addEventListener('click', saveName);
+    authName.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            saveName();
+        }
+    });
+    authName.addEventListener('input', hideAuthError);
+
+    loginBtn.addEventListener('click', () => openAuth(false));
+    changeNameBtn.addEventListener('click', () => openAuth(false));
+
+    logoutBtn.addEventListener('click', async () => {
+        try { await request('/api/auth/logout', { method: 'POST' }); } catch (e) { /* ignore */ }
+        clearName();
+        currentUser = null;
+        if (window.bunkerSocket) {
+            try { window.bunkerSocket.disconnect(); } catch (e) { /* ignore */ }
+        }
+        render();
+        document.dispatchEvent(new CustomEvent('user:logout'));
+        if (isProtectedPage()) {
+            window.location.href = '/';
+            return;
+        }
+        openAuth(true);
+    });
+
+    async function init() {
+        render();
+        const storedName = getName();
+        try {
+            const me = await request('/api/auth/me');
+            if (me && me.user) {
+                currentUser = me.user;
+                setName(currentUser.name);
+            } else if (storedName) {
+                try {
+                    const loginData = await request('/api/auth/login', { method: 'POST', body: { name: storedName } });
+                    currentUser = loginData.user;
+                    setName(currentUser.name);
+                } catch (e) {
+                    clearName();
+                    currentUser = null;
+                }
+            }
+        } catch (e) {
+            // Сетевая ошибка: работаем с локальным именем, серверные действия сообщат об ошибке.
+        }
+        render();
+        if (isAuthRequiredPage()) {
+            if (currentUser) {
+                window.location.reload();
+                return;
+            }
+            openAuth(true);
+            resolveReady(currentUser);
+            return;
+        }
+        if (!currentUser && !getName()) {
+            openAuth(true);
+        }
+        resolveReady(currentUser);
+    }
+
+    init();
+})();
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

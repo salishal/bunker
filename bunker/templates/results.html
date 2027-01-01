@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% set room = initial_state.room %}
+{% set me = initial_state.me %}
+{% set questionnaire = initial_state.questionnaire %}
+
+{% block title %}{{ room.name }} — результаты{% endblock %}
+
+{% block body %}
+<div id="flashArea" class="mt-3"></div>
+<div class="results-page my-4" data-page="results" data-room-code="{{ room.code }}">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+        <div>
+            <h1 class="h2 mb-1" id="resultsTitle">{{ room.name }}</h1>
+            <div class="text-bunker-muted">
+                Код комнаты: <span class="room-code">{{ room.code }}</span>
+            </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <span class="badge text-bg-secondary fs-6">
+                Продержаться до: <span id="resultsDate">{{ room.survival_date_display }}</span>
+            </span>
+            <span class="badge text-bg-secondary fs-6">
+                Осталось участников: <span id="resultsRemaining">{{ room.remaining_count }}</span>
+            </span>
+        </div>
+    </div>
+
+    <div class="bunker-card mb-4">
+        <h2 class="h5 mb-2">Финальный опросник</h2>
+        <p class="text-bunker-muted mb-0" id="questionnaireHint">
+            {% if questionnaire %}
+                {% if questionnaire.result %}
+                    Результат рассчитан. Ответы зафиксированы.
+                {% elif questionnaire.is_host %}
+                    Ответьте на все вопросы, затем нажмите «Рассчитать результат». До расчёта ответы можно менять.
+                {% else %}
+                    Ведущий заполняет опросник. Ваши ответы и итог появятся здесь автоматически.
+                {% endif %}
+            {% endif %}
+        </p>
+    </div>
+
+    <div id="questionsList" class="questions-list">
+        {% if questionnaire %}
+            {% for q in questionnaire.questions %}
+                <div class="question-card mb-3" data-question-index="{{ q.index }}">
+                    <div class="question-number">Вопрос №{{ loop.index }}</div>
+                    <p class="question-text">{{ q.text }}</p>
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                        <button type="button"
+                                class="btn answer-btn {{ 'btn-success' if q.answer == 'yes' else 'btn-outline-success' }}"
+                                data-answer="yes"
+                                {{ 'disabled' if not questionnaire.can_edit }}>ДА</button>
+                        <button type="button"
+                                class="btn answer-btn {{ 'btn-danger' if q.answer == 'no' else 'btn-outline-danger' }}"
+                                data-answer="no"
+                                {{ 'disabled' if not questionnaire.can_edit }}>НЕТ</button>
+                        <span class="small text-bunker-muted">
+                            {% if q.answer == 'yes' %}Ответ: ДА{% elif q.answer == 'no' %}Ответ: НЕТ{% else %}Нет ответа{% endif %}
+                        </span>
+                    </div>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    {% if questionnaire and questionnaire.is_host and not questionnaire.result %}
+        <div class="bunker-card mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3" id="calcPanel">
+            <div class="text-bunker-muted small">Ответов дано: <span id="answersProgress">{{ questionnaire.answers_count }} из {{ questionnaire.total }}</span></div>
+            <button type="button" class="btn btn-accent btn-lg" id="calcBtn"
+                    {{ 'disabled' if not questionnaire.all_answered }}>Рассчитать результат</button>
+        </div>
+    {% endif %}
+
+    <div id="resultBlock" class="result-block mb-4">
+        {% if questionnaire and questionnaire.result %}
+            {% set result = questionnaire.result %}
+            <div class="result-card {{ 'result-success' if result.success else 'result-failure' }}">
+                <div class="result-label">{{ 'УСПЕХ' if result.success else 'ПРОВАЛ' }}</div>
+                <p class="result-message">{{ result.message }}</p>
+                <ul class="result-stats mb-0">
+                    <li>Положительных ответов: <strong>{{ result.positive }}</strong></li>
+                    <li>Отрицательных ответов: <strong>{{ result.negative }}</strong></li>
+                    <li>Порог: <strong>{{ result.threshold }} из {{ result.max_score }}</strong></li>
+                    <li>Установленная дата: <strong>{{ room.survival_date_display }}</strong></li>
+                    <li>Осталось участников: <strong>{{ room.remaining_count }}</strong></li>
+                </ul>
+            </div>
+        {% endif %}
+    </div>
+</div>
+<script id="initial-state" type="application/json">{{ initial_state | tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/results.js') }}"></script>
+{% endblock %}

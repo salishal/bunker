@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+{% set room = initial_state.room %}
+{% set me = initial_state.me %}
+{% set self_participant = (initial_state.participants | selectattr('id', 'equalto', me.participant_id) | list | first) %}
+
+{% block title %}{{ room.name }} — игра{% endblock %}
+
+{% block body %}
+<div id="flashArea" class="mt-3"></div>
+<div class="game-page my-4" data-page="game" data-room-code="{{ room.code }}">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+        <div>
+            <h1 class="h2 mb-1" id="gameTitle">{{ room.name }}</h1>
+            <div class="text-bunker-muted">
+                Код комнаты: <span class="room-code" id="gameCode">{{ room.code }}</span>
+            </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <span class="badge text-bg-secondary fs-6" id="survivalDateBadge">
+                Держаться до: <span id="survivalDate">{{ room.survival_date_display }}</span>
+            </span>
+            {% if me.is_host %}
+                <button type="button" class="btn btn-outline-danger" id="finishBtn">Завершить игру</button>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="alert alert-danger{{ '' if me.status == 'ELIMINATED' else ' d-none' }}" id="eliminatedNotice">
+        Вы исключены из игры ведущим. Ваш персонаж больше не участвует в борьбе за место
+        в бункере, но вы можете наблюдать за игрой и видеть открытые характеристики остальных.
+    </div>
+
+    <section class="scenario-box mb-4">
+        <h2 class="h5 mb-2">Сценарий катастрофы</h2>
+        <p class="mb-0 scenario-text" id="scenarioText">{{ room.scenario }}</p>
+    </section>
+
+    <section class="bunker-card mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h5 mb-0">Ваш персонаж</h2>
+            <span class="small text-bunker-muted">
+                Вы видите все свои характеристики. Остальные участники видят только открытые вами.
+            </span>
+        </div>
+        <div id="ownPanel" class="traits-grid">
+            {% for meta in initial_state.traits_meta %}
+                {% set trait = self_participant.traits.get(meta.key) if self_participant and self_participant.traits else none %}
+                <div class="trait-card">
+                    <div class="trait-label">{{ meta.label }}</div>
+                    <div class="trait-value">{{ trait.value if trait and trait.value is not none else '—' }}</div>
+                    {% if trait and trait.revealed %}
+                        <span class="badge badge-revealed">Открыто</span>
+                    {% elif me.status == 'ACTIVE' and room.status == 'PLAYING' %}
+                        <button type="button" class="btn btn-sm btn-outline-light reveal-btn" data-trait="{{ meta.key }}">
+                            Открыть {{ meta.label | lower }}
+                        </button>
+                    {% else %}
+                        <span class="badge text-bg-secondary">Скрыто</span>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="bunker-card mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h5 mb-0">Общая таблица участников</h2>
+            <span class="small text-bunker-muted">
+                🔒 — характеристика ещё не открыта владельцем
+            </span>
+        </div>
+        <div class="table-responsive">
+            <table class="table align-middle game-table mb-0" id="gameTable">
+                <thead>
+                <tr>
+                    <th scope="col">Игрок</th>
+                    {% for meta in initial_state.traits_meta %}
+                        <th scope="col">{{ meta.label }}</th>
+                    {% endfor %}
+                </tr>
+                </thead>
+                <tbody id="gameTableBody">
+                {% for p in initial_state.participants %}
+                    <tr class="{{ 'eliminated-row' if p.status == 'ELIMINATED' else '' }}" data-participant-id="{{ p.id }}">
+                        <td class="player-cell">
+                            <div class="player-name">
+                                {{ p.name }}
+                                {% if p.id == me.participant_id %}<span class="badge text-bg-light ms-1">Вы</span>{% endif %}
+                                {% if p.is_host %}<span class="badge badge-host ms-1">Ведущий</span>{% endif %}
+                                {% if p.status == 'ELIMINATED' %}<span class="badge text-bg-danger ms-1">Исключён</span>{% endif %}
+                            </div>
+                            {% if me.is_host and p.id != me.participant_id and not p.is_host and p.status == 'ACTIVE' %}
+                                <button type="button" class="btn btn-sm btn-outline-danger mt-2 eliminate-btn"
+                                        data-participant-id="{{ p.id }}">Исключить</button>
+                            {% endif %}
+                        </td>
+                        {% for meta in initial_state.traits_meta %}
+                            {% set trait = p.traits.get(meta.key) if p.traits else none %}
+                            <td>
+                                {% if trait and trait.value is not none %}
+                                    <span class="trait-text">{{ trait.value }}</span>
+                                    {% if p.id == me.participant_id and not trait.revealed %}
+                                        <span class="badge badge-own-hidden ms-1">не открыто</span>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="trait-locked" title="Характеристика ещё не открыта" aria-label="Закрыто">🔒</span>
+                                {% endif %}
+                            </td>
+                        {% endfor %}
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="bunker-card mb-4" id="modifiersSection">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h5 mb-0">Ваши модификаторы</h2>
+            <span class="small text-bunker-muted">
+                Видны только вам. Нажмите «выбрать», чтобы использовать модификатор — кнопка станет бледной
+            </span>
+        </div>
+        <div class="table-responsive">
+            <table class="table modifiers-table mb-0" id="modifiersTable">
+                <thead>
+                <tr>
+                    <th scope="col">Модификатор</th>
+                    <th scope="col">Описание</th>
+                    <th scope="col" class="text-end">Действие</th>
+                </tr>
+                </thead>
+                <tbody id="modifiersBody">
+                {% for m in self_participant.modifiers %}
+                    <tr class="{{ 'modifier-used-row' if m.used else '' }}" data-modifier-id="{{ m.id }}">
+                        <td><span class="modifier-name">{{ m.text }}</span></td>
+                        <td class="modifier-description">{{ m.description }}</td>
+                        <td class="text-end">
+                            <button type="button"
+                                    class="modifier-btn {{ 'modifier-used' if m.used else '' }}"
+                                    data-modifier-id="{{ m.id }}"
+                                    {{ 'disabled' if m.used or me.status != 'ACTIVE' or room.status != 'PLAYING' else '' }}>выбрать</button>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="3" class="text-bunker-muted">Модификаторы не сгенерированы.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<!-- Модалка выбора цели для модификатора «Тихо спиздил» -->
+<div class="modal fade" id="stealTargetModal" tabindex="-1" aria-labelledby="stealTargetTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bunker-modal">
+            <div class="modal-header">
+                <h5 class="modal-title" id="stealTargetTitle">Украсть предмет</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-bunker-muted mb-3" id="stealTargetHint">
+                    Выберите игрока, у которого хотите украсть предмет. Его инвентарь станет «пусто»,
+                    а украденный предмет добавится к вашему инвентарю.
+                </p>
+                <div id="stealTargetList" class="steal-target-list d-grid gap-2"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Отмена</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script id="initial-state" type="application/json">{{ initial_state | tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/game.js') }}"></script>
+{% endblock %}

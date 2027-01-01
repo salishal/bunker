@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% set room = initial_state.room %}
+{% set me = initial_state.me %}
+
+{% block title %}{{ room.name }} — комната ожидания{% endblock %}
+
+{% block body %}
+<div id="flashArea" class="mt-3"></div>
+<div class="lobby-page my-4" data-page="lobby" data-room-code="{{ room.code }}">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+        <div>
+            <h1 class="h2 mb-1" id="lobbyTitle">{{ room.name }}</h1>
+            <div class="text-bunker-muted">
+                Код комнаты: <span class="room-code" id="roomCode">{{ room.code }}</span>
+            </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <span class="badge text-bg-secondary fs-6">
+                Участников: <span id="participantsCount">{{ room.participants_count }}</span>
+            </span>
+            <button type="button" class="btn btn-outline-light" id="leaveBtn">
+                {{ 'Закрыть комнату' if me.is_host else 'Покинуть комнату' }}
+            </button>
+        </div>
+    </div>
+
+    <div class="bunker-card mb-4">
+        <h2 class="h5 mb-3">Приглашение друзей</h2>
+        <div class="input-group">
+            <input type="text" class="form-control" id="inviteLink" value="{{ invite_url }}" readonly
+                   aria-label="Ссылка-приглашение">
+            <button class="btn btn-accent" type="button" id="copyInviteBtn">Скопировать ссылку</button>
+        </div>
+        <div class="form-text text-bunker-muted">
+            Отправьте эту ссылку друзьям. Они появятся в таблице сразу после подключения.
+        </div>
+    </div>
+
+    <div class="bunker-card mb-4">
+        <h2 class="h5 mb-3">Подключившиеся игроки</h2>
+        <div class="table-responsive">
+            <table class="table align-middle lobby-table mb-0">
+                <thead>
+                <tr>
+                    <th scope="col" style="width: 70px;">№</th>
+                    <th scope="col">Игрок</th>
+                    <th scope="col">Роль</th>
+                </tr>
+                </thead>
+                <tbody id="lobbyPlayersBody">
+                {% for p in initial_state.participants %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>
+                            {{ p.name }}
+                            {% if p.id == me.participant_id %}<span class="badge text-bg-light ms-1">Вы</span>{% endif %}
+                        </td>
+                        <td>
+                            {% if p.is_host %}
+                                <span class="badge badge-host">Ведущий</span>
+                            {% else %}
+                                <span class="badge text-bg-secondary">Игрок</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="bunker-card d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div class="text-bunker-muted" id="startHint">
+            Для начала игры нужно минимум {{ initial_state.config.min_players_to_start }} участника(ов).
+        </div>
+        {% if me.is_host %}
+            <button type="button" class="btn btn-accent btn-lg" id="startGameBtn">Начать игру</button>
+        {% endif %}
+    </div>
+</div>
+<script id="initial-state" type="application/json">{{ initial_state | tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/lobby.js') }}"></script>
+{% endblock %}
